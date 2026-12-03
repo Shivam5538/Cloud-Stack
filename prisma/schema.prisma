@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum StaffRole {
+  SUPER_ADMIN
+  ADMIN
+  HR
+  SALES
+  VIEWER
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_REVIEW
+  CONTACTED
+  PROPOSAL_SENT
+  WON
+  LOST
+  SPAM
+  ARCHIVED
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+enum ApplicationStage {
+  NEW
+  SCREENING
+  SHORTLISTED
+  INTERVIEW
+  TASK
+  OFFER
+  HIRED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ScanStatus {
+  PENDING
+  CLEAN
+  INFECTED
+}
+
+enum EntityType {
+  ENQUIRY
+  APPLICATION
+}
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  VIEW
+  STATUS_CHANGE
+  ASSIGN
+  NOTE_ADDED
+  EXPORT
+  DELETE
+  DOWNLOAD_RESUME
+  ROLE_CHANGE
+  CREATE
+}
+
+model StaffUser {
+  id          String    @id @db.Uuid
+  name        String
+  email       String    @unique
+  role        StaffRole @default(VIEWER)
+  isActive    Boolean   @default(true)
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  assignedEnquiries    ProjectEnquiry[] @relation("EnquiryAssignee")
+  assignedApplications JobApplication[] @relation("ApplicationAssignee")
+  notes                Note[]
+  auditLogs            AuditLog[]
+}
+
+model ProjectEnquiry {
+  id           String        @id @default(cuid())
+  referenceId  String        @unique
+  name         String
+  email        String
+  phone        String?
+  company      String?
+  projectType  String
+  budgetRange  String
+  timeline     String?
+  message      String        @db.Text
+  status       EnquiryStatus @default(NEW)
+  priority     Priority      @default(NORMAL)
+  assignedToId String?       @db.Uuid
+  assignedTo   StaffUser?    @relation("EnquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  sourcePage   String?
+  ipHash       String
+  userAgent    String?
+  consentAt    DateTime      @default(now())
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  deletedAt    DateTime?
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([email])
+  @@index([referenceId])
+  @@index([assignedToId])
+}
+
+model JobApplication {
+  id                  String           @id @default(cuid())
+  referenceId         String           @unique
+  jobSlug             String?
+  roleTitle           String
+  department          String?
+  employmentType      String
+  workMode            String
+  fullName            String
+  email               String
+  phone               String
+  city                String
+  noticePeriod        String
+  expectedSalaryRange String?
+  totalExperience     Int
+  currentCompany      String
+  currentRole         String
+  skills              String[]
+  education           String?
+  portfolioUrl        String?
+  githubUrl           String?
+  linkedinUrl         String?
+  otherUrl            String?
+  coverNote           String?          @db.Text
+  resumeStoragePath   String
+  resumeFileName      String
+  resumeSize          Int
+  resumeMime          String
+  scanStatus          ScanStatus       @default(PENDING)
+  stage               ApplicationStage @default(NEW)
+  rating              Int?
+  assignedToId        String?          @db.Uuid
+  assignedTo          StaffUser?       @relation("ApplicationAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  consentAt           DateTime         @default(now())
+  ipHash              String
+  userAgent           String?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  deletedAt           DateTime?
+
+  @@index([stage])
+  @@index([createdAt])
+  @@index([email])
+  @@index([referenceId])
+  @@index([assignedToId])
+}
+
+model Note {
+  id         String     @id @default(cuid())
+  entityType EntityType
+  entityId   String
+  authorId   String     @db.Uuid
+  author     StaffUser  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body       String     @db.Text
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([entityType, entityId])
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  actorId    String?     @db.Uuid
+  actor      StaffUser?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     AuditAction
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipHash     String?
+  userAgent  String?
+  createdAt  DateTime    @default(now())
+
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+}

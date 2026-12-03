@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none">
+  <rect width="160" height="160" fill="#121216"/>
+  <defs><radialGradient id="ag" cx="30%" cy="25%" r="80%"><stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/><stop offset="100%" stop-color="#121216" stop-opacity="0"/></radialGradient></defs>
+  <rect width="160" height="160" fill="url(#ag)"/>
+  <circle cx="80" cy="60" r="24" fill="rgba(255,255,255,0.14)"/>
+  <path d="M36 146c4-24 22-38 44-38s40 14 44 38" fill="rgba(255,255,255,0.12)"/>
+  <text x="80" y="88" text-anchor="middle" fill="#f2f2f3" font-family="monospace" font-size="22" font-weight="600">JV</text>
+</svg>
