@@ -5,19 +5,36 @@ import { prisma } from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
-  const [totalEnquiries, newEnquiries, totalApplications, newApplications, recentEnquiries] =
-    await Promise.all([
-      prisma.projectEnquiry.count({ where: { deletedAt: null } }),
-      prisma.projectEnquiry.count({ where: { status: 'NEW', deletedAt: null } }),
-      prisma.jobApplication.count({ where: { deletedAt: null } }),
-      prisma.jobApplication.count({ where: { stage: 'NEW', deletedAt: null } }),
-      prisma.projectEnquiry.findMany({
-        where: { deletedAt: null },
-        orderBy: { createdAt: 'desc' },
-        take: 5,
-        select: { referenceId: true, name: true, projectType: true, status: true },
-      }),
-    ]);
+  let totalEnquiries = 0;
+  let newEnquiries = 0;
+  let totalApplications = 0;
+  let newApplications = 0;
+  let recentEnquiries: {
+    referenceId: string;
+    name: string;
+    projectType: string;
+    status: string;
+  }[] = [];
+  let dbError = false;
+
+  try {
+    [totalEnquiries, newEnquiries, totalApplications, newApplications, recentEnquiries] =
+      await Promise.all([
+        prisma.projectEnquiry.count({ where: { deletedAt: null } }),
+        prisma.projectEnquiry.count({ where: { status: 'NEW', deletedAt: null } }),
+        prisma.jobApplication.count({ where: { deletedAt: null } }),
+        prisma.jobApplication.count({ where: { stage: 'NEW', deletedAt: null } }),
+        prisma.projectEnquiry.findMany({
+          where: { deletedAt: null },
+          orderBy: { createdAt: 'desc' },
+          take: 5,
+          select: { referenceId: true, name: true, projectType: true, status: true },
+        }),
+      ]);
+  } catch (err) {
+    console.error('[AdminDashboardPage] DB error:', err);
+    dbError = true;
+  }
 
   const stats = [
     { label: 'New Enquiries', value: String(newEnquiries), sub: `${totalEnquiries} total`, color: 'text-[#4f8cff]' },
@@ -36,6 +53,12 @@ export default async function AdminDashboardPage() {
           Live overview of incoming project enquiries and candidate applications.
         </p>
       </div>
+
+      {dbError && (
+        <div className="rounded-xl border border-[#ec4899]/40 bg-[#ec4899]/10 p-4 text-xs text-[#f2f2f3]">
+          Database connection unavailable. Verify <code className="text-[#22d3ee]">DATABASE_URL</code> and <code className="text-[#22d3ee]">DIRECT_URL</code> in Vercel Environment Variables and ensure Build Command is <code className="text-[#22d3ee]">npx prisma generate &amp;&amp; npm run build</code>.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
