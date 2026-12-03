@@ -27,7 +27,15 @@ export default function AdminLoginPage() {
 
     setLoading(true);
     try {
-      await new Promise((r) => setTimeout(r, 600));
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      if (!res.ok) {
+        setError('Invalid credentials.');
+        return;
+      }
       router.push('/admin/dashboard');
     } catch {
       setError('Invalid credentials.');

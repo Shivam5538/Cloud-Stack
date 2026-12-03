@@ -20,7 +20,11 @@ export function middleware(req: NextRequest) {
     if (pathname !== '/admin/login' && !pathname.startsWith('/admin/auth')) {
       const hasSession = req.cookies
         .getAll()
-        .some((c) => c.name.startsWith('sb-') && c.name.endsWith('-auth-token'));
+        .some(
+          (c) =>
+            c.name === 'cs_admin_session' ||
+            (c.name.startsWith('sb-') && c.name.endsWith('-auth-token'))
+        );
 
       const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
       const supabaseConfigured =
