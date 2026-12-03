@@ -36,7 +36,7 @@ export default function AdminLoginPage() {
         setError('Invalid credentials.');
         return;
       }
-      router.push('/admin/dashboard');
+      window.location.href = '/admin/dashboard';
     } catch {
       setError('Invalid credentials.');
     } finally {
