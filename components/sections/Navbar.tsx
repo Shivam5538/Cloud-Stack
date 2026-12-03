@@ -66,6 +66,10 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
+
   return (
     <>
       <motion.header
@@ -106,7 +110,11 @@ export function Navbar() {
                 const isActive =
                   pathname === link.href || pathname.startsWith(`${link.href}/`);
 
-                return (
+                if (pathname?.startsWith('/admin')) {
+    return null;
+  }
+
+  return (
                   <li
                     key={link.href}
                     onMouseEnter={() => {
